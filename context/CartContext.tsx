@@ -1,4 +1,4 @@
-import React, { createContext, useContext, useState, useEffect } from 'react';
+import React, { createContext, useContext, useState } from 'react';
 import { Product, CartItem } from '../types';
 import { useCurrency } from '../hooks/useCurrency';
 import { WHATSAPP_NUMBER } from '../constants';
@@ -26,7 +26,7 @@ export const CartProvider: React.FC<{ children: React.ReactNode }> = ({ children
     setCart(prev => {
       const existing = prev.find(item => item.id === product.id);
       if (existing) {
-        return prev.map(item => 
+        return prev.map(item =>
           item.id === product.id ? { ...item, quantity: item.quantity + 1 } : item
         );
       }
@@ -48,7 +48,7 @@ export const CartProvider: React.FC<{ children: React.ReactNode }> = ({ children
     if (cart.length === 0) return;
 
     let message = "Hola MyRedTechnology! Quiero realizar el siguiente pedido:\n\n";
-    
+
     cart.forEach(item => {
       message += `▪️ ${item.quantity}x ${item.brand} - ${item.name} (USD ${item.priceUsd})\n`;
     });
@@ -64,10 +64,10 @@ export const CartProvider: React.FC<{ children: React.ReactNode }> = ({ children
   };
 
   return (
-    <CartContext.Provider value={{ 
-      cart, addToCart, removeFromCart, clearCart, 
+    <CartContext.Provider value={{
+      cart, addToCart, removeFromCart, clearCart,
       cartTotalUsd, cartTotalArs, checkoutWhatsApp,
-      isCartOpen, setIsCartOpen 
+      isCartOpen, setIsCartOpen
     }}>
       {children}
     </CartContext.Provider>

@@ -1,6 +1,6 @@
 import React, { useState, useMemo } from 'react';
 import { PRODUCTS } from '../constants';
-import { Product, Category } from '../types';
+import { Category } from '../types';
 import { useCart } from '../context/CartContext';
 import { useCurrency } from '../hooks/useCurrency';
 
