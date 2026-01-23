@@ -10,8 +10,9 @@ const Footer: React.FC = () => {
       <div className="flex justify-center gap-4 sm:gap-6 mb-6 sm:mb-8">
         <a
           className="w-11 h-11 sm:w-12 sm:h-12 rounded-full bg-card-dark flex items-center justify-center hover:bg-primary hover:-translate-y-1 hover:shadow-lg hover:shadow-primary/30 transition-all duration-300 group border border-white/5"
-          href="#"
-          onClick={(e) => e.preventDefault()}
+          href="https://www.instagram.com/myredtecnology/"
+          target="_blank"
+          rel="noopener noreferrer"
           aria-label="Seguinos en Instagram"
         >
           <svg className="w-5 h-5 fill-white" viewBox="0 0 24 24">
