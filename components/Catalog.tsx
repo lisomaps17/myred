@@ -5,7 +5,7 @@ import { useCart } from '../context/CartContext';
 import { useCurrency } from '../hooks/useCurrency';
 
 // Filter type definition
-type FilterCategory = 'TODAS' | 'ARABE' | 'INTERNACIONAL' | 'NICHO' | 'COSMETICA';
+type FilterCategory = 'TODAS' | 'ARABE' | 'NICHO';
 
 const Catalog: React.FC = () => {
   const [searchTerm, setSearchTerm] = useState('');
@@ -133,7 +133,7 @@ const Catalog: React.FC = () => {
               <div>
                 <label className="text-[10px] text-gray-500 font-bold uppercase tracking-wider mb-2.5 block ml-1">Categoría</label>
                 <div className="flex flex-wrap gap-2">
-                  {(['TODAS', 'ARABE', 'INTERNACIONAL', 'NICHO', 'COSMETICA'] as FilterCategory[]).map((cat) => (
+                  {(['TODAS', 'ARABE', 'NICHO'] as FilterCategory[]).map((cat) => (
                     <button
                       key={cat}
                       onClick={() => setSelectedCategory(cat)}
