@@ -1,7 +1,7 @@
 import { Product, Combo } from './types';
 import catalogo from './catalogo.json';
 
-export const WHATSAPP_NUMBER = '5491112345678'; // Reemplazar con el número real
+export const WHATSAPP_NUMBER = '543426260141'; // MyRed Technology
 
 export const IMAGES = {
   hero: "https://images.unsplash.com/photo-1615634260167-c8cdede054de?q=80&w=1920&auto=format&fit=crop", // User requested change, using a neutral elegant perfume image for now
