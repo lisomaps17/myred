@@ -1,6 +1,6 @@
-import React, { useState, useMemo } from 'react';
+import React, { useState, useMemo, useRef, useEffect } from 'react';
 import { PRODUCTS } from '../constants';
-import { Category } from '../types';
+import { Category, Product } from '../types';
 import { useCart } from '../context/CartContext';
 import { useCurrency } from '../hooks/useCurrency';
 
@@ -11,20 +11,51 @@ const Catalog: React.FC = () => {
   const [searchTerm, setSearchTerm] = useState('');
   const [filtersOpen, setFiltersOpen] = useState(false);
   const [showAllProducts, setShowAllProducts] = useState(false);
+  const [showSearchSuggestions, setShowSearchSuggestions] = useState(false);
 
   // States for filters
   const [selectedCategory, setSelectedCategory] = useState<FilterCategory>('TODAS');
   const [selectedGender, setSelectedGender] = useState<'ALL' | Category>('ALL');
   const [selectedBrand, setSelectedBrand] = useState<string>('ALL');
 
+  const searchRef = useRef<HTMLDivElement>(null);
+
   const { addToCart } = useCart();
   const { formatARS, rate, loading } = useCurrency();
+
+  // Close dropdowns when clicking outside
+  useEffect(() => {
+    const handleClickOutside = (event: MouseEvent) => {
+      if (searchRef.current && !searchRef.current.contains(event.target as Node)) {
+        setShowSearchSuggestions(false);
+      }
+    };
+    document.addEventListener('mousedown', handleClickOutside);
+    return () => document.removeEventListener('mousedown', handleClickOutside);
+  }, []);
 
   // Dynamic unique brands sorted
   const uniqueBrands = useMemo(() => {
     const brands = new Set(PRODUCTS.map(p => p.brand));
     return Array.from(brands).sort();
   }, []);
+
+  // Search suggestions - products and brands matching
+  const searchSuggestions = useMemo(() => {
+    if (searchTerm.length < 2) return { products: [], brands: [] };
+
+    const term = searchTerm.toLowerCase();
+    const matchingProducts = PRODUCTS.filter(p =>
+      p.name.toLowerCase().includes(term) ||
+      p.brand.toLowerCase().includes(term)
+    ).slice(0, 6);
+
+    const matchingBrands = uniqueBrands.filter(b =>
+      b.toLowerCase().includes(term)
+    ).slice(0, 4);
+
+    return { products: matchingProducts, brands: matchingBrands };
+  }, [searchTerm, uniqueBrands]);
 
   // Active filters count
   const activeFiltersCount = [
@@ -67,6 +98,17 @@ const Catalog: React.FC = () => {
     setFiltersOpen(false);
   };
 
+  const selectSuggestion = (product: Product) => {
+    setSearchTerm(product.name);
+    setShowSearchSuggestions(false);
+  };
+
+  const selectBrandSuggestion = (brand: string) => {
+    setSelectedBrand(brand);
+    setSearchTerm('');
+    setShowSearchSuggestions(false);
+  };
+
   return (
     <section className="mt-8 sm:mt-12 px-3 sm:px-4 md:px-6 max-w-7xl mx-auto w-full mb-24" id="catalogo">
 
@@ -96,24 +138,76 @@ const Catalog: React.FC = () => {
 
           {/* Search & Filter Controls */}
           <div className="flex gap-2">
-            <div className="relative flex-1 group">
+            <div className="relative flex-1 group" ref={searchRef}>
               <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
                 <span className="material-icons-round text-gray-500 text-lg group-focus-within:text-primary transition-colors">search</span>
               </div>
               <input
                 type="text"
-                placeholder="Buscar (ej. Asad, Armaf...)"
+                placeholder="Buscar perfume o marca..."
                 className="w-full bg-card-dark border border-white/5 rounded-lg py-3 pl-10 pr-10 text-sm text-white placeholder-gray-600 focus:outline-none focus:border-primary/50 focus:ring-1 focus:ring-primary/50 transition-all font-light"
                 value={searchTerm}
                 onChange={(e) => setSearchTerm(e.target.value)}
+                onFocus={() => setShowSearchSuggestions(true)}
               />
               {searchTerm && (
                 <button
-                  onClick={() => setSearchTerm('')}
+                  onClick={() => { setSearchTerm(''); setShowSearchSuggestions(false); }}
                   className="absolute inset-y-0 right-0 pr-3 flex items-center text-gray-500 hover:text-white"
                 >
                   <span className="material-icons-round text-lg">close</span>
                 </button>
+              )}
+
+              {/* Search Suggestions Dropdown - Mobile Optimized */}
+              {showSearchSuggestions && searchTerm.length >= 2 && (searchSuggestions.products.length > 0 || searchSuggestions.brands.length > 0) && (
+                <div className="absolute top-full left-0 right-0 mt-1 bg-card-dark border border-white/10 rounded-xl shadow-2xl z-50 overflow-hidden animate-fade-in-down max-h-[70vh] sm:max-h-[60vh] overflow-y-auto">
+
+                  {/* Matching Brands */}
+                  {searchSuggestions.brands.length > 0 && (
+                    <div className="border-b border-white/5">
+                      <div className="px-3 py-1.5 sm:py-2 text-[10px] text-gray-500 uppercase tracking-wider font-bold bg-black/20 sticky top-0">
+                        Marcas
+                      </div>
+                      {searchSuggestions.brands.map(brand => (
+                        <button
+                          key={brand}
+                          onClick={() => selectBrandSuggestion(brand)}
+                          className="w-full px-3 sm:px-4 py-3 sm:py-2.5 text-left text-sm text-white hover:bg-white/5 active:bg-white/10 flex items-center gap-2 transition-colors"
+                        >
+                          <span className="material-icons-round text-gold text-base sm:text-sm">local_offer</span>
+                          <span className="font-medium truncate">{brand}</span>
+                          <span className="text-[10px] text-gray-500 ml-auto hidden sm:inline">Ver todos</span>
+                          <span className="material-icons-round text-gray-500 text-sm sm:hidden">chevron_right</span>
+                        </button>
+                      ))}
+                    </div>
+                  )}
+
+                  {/* Matching Products */}
+                  {searchSuggestions.products.length > 0 && (
+                    <div>
+                      <div className="px-3 py-1.5 sm:py-2 text-[10px] text-gray-500 uppercase tracking-wider font-bold bg-black/20 sticky top-0">
+                        Productos
+                      </div>
+                      <div>
+                        {searchSuggestions.products.map(product => (
+                          <button
+                            key={product.id}
+                            onClick={() => selectSuggestion(product)}
+                            className="w-full px-3 sm:px-4 py-3 sm:py-2.5 text-left hover:bg-white/5 active:bg-white/10 flex items-center gap-3 transition-colors border-b border-white/5 last:border-0"
+                          >
+                            <div className="flex-1 min-w-0">
+                              <p className="text-sm text-white truncate">{product.name}</p>
+                              <p className="text-[10px] text-gray-500 truncate">{product.brand}</p>
+                            </div>
+                            <span className="text-xs font-mono text-gold font-medium">${product.priceUsd}</span>
+                          </button>
+                        ))}
+                      </div>
+                    </div>
+                  )}
+                </div>
               )}
             </div>
 
@@ -124,6 +218,20 @@ const Catalog: React.FC = () => {
               <span className="material-icons-round">tune</span>
             </button>
           </div>
+
+          {/* Active Brand Chip */}
+          {selectedBrand !== 'ALL' && (
+            <div className="flex items-center gap-2 animate-fade-in-down">
+              <span className="text-[10px] text-gray-500 uppercase tracking-wider">Marca:</span>
+              <button
+                onClick={() => setSelectedBrand('ALL')}
+                className="flex items-center gap-1.5 px-3 py-1.5 bg-gold/10 border border-gold/30 rounded-full text-gold text-xs font-medium hover:bg-gold/20 transition-colors group"
+              >
+                <span>{selectedBrand}</span>
+                <span className="material-icons-round text-sm group-hover:rotate-90 transition-transform">close</span>
+              </button>
+            </div>
+          )}
 
           {/* Collapsible Filters - Premium Dark */}
           {filtersOpen && (
@@ -168,25 +276,6 @@ const Catalog: React.FC = () => {
                   </div>
                 </div>
 
-                {/* Brand */}
-                <div className="flex-1">
-                  <label className="text-[10px] text-gray-500 font-bold uppercase tracking-wider mb-2.5 block ml-1">Marca</label>
-                  <div className="relative">
-                    <select
-                      value={selectedBrand}
-                      onChange={(e) => setSelectedBrand(e.target.value)}
-                      className="w-full bg-black/40 border border-white/10 text-white text-xs rounded-lg px-3 py-2.5 focus:border-primary focus:ring-1 focus:ring-primary appearance-none outline-none font-medium"
-                    >
-                      <option value="ALL">Todas las marcas</option>
-                      {uniqueBrands.map(brand => (
-                        <option key={brand} value={brand}>{brand}</option>
-                      ))}
-                    </select>
-                    <div className="pointer-events-none absolute inset-y-0 right-0 flex items-center px-3 text-gray-400">
-                      <span className="material-icons-round text-sm">expand_more</span>
-                    </div>
-                  </div>
-                </div>
               </div>
 
               {/* Clear button */}
